@@ -1,0 +1,12 @@
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/*.pyc
+**/.git
+**/.gitignore
+**/dist
+.env
+apps/web
+*.md
+PLAN.md
