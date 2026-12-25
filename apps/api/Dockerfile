@@ -16,7 +16,8 @@ RUN pip install --no-cache-dir /app/packages/lta \
         "uvicorn[standard]>=0.32.0" \
         "sqlalchemy>=2.0.0" \
         "psycopg2-binary>=2.9.0" \
-        "alembic>=1.14.0"
+        "alembic>=1.14.0" \
+        "redis>=5.0.0"
 
 WORKDIR /app/apps/api
 

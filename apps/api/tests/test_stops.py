@@ -8,12 +8,13 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db import get_db
+from app.dependencies import get_redis
 from app.main import app
 from app.models import Base, BusStop, DEFAULT_USER_ID, User
 
 
 @pytest.fixture
-def client() -> TestClient:
+def client(fake_redis) -> TestClient:
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -53,6 +54,7 @@ def client() -> TestClient:
             session.close()
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_redis] = lambda: fake_redis
     yield TestClient(app)
     app.dependency_overrides.clear()
 

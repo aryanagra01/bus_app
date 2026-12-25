@@ -559,12 +559,12 @@ fetch(`${API_BASE}/api/arrivals/${stopCode}`)
 ---
 
 #### Phase 4 — Redis caching
-- [ ] Add Redis to `docker-compose.yml`
-- [ ] Cache layer in API: check Redis → LTA on miss → store with 30s TTL
-- [ ] `cache_hit` field in response
-- [ ] Track `active_stops` in Redis on each arrivals request
-- [ ] Stale fallback when LTA is down
-- [ ] Log cache hits/misses
+- [x] Add Redis to `docker-compose.yml`
+- [x] Cache layer in API: check Redis → LTA on miss → store with 30s TTL
+- [x] `cache_hit` field in response
+- [x] Track `active_stops` in Redis on each arrivals request
+- [x] Stale fallback when LTA is down
+- [x] Log cache hits/misses
 
 **DevOps concept:** TTL caching, protecting external APIs, graceful degradation
 

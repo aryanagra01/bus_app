@@ -1,12 +1,13 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal, engine
 from app.models import Base
+from app.redis_client import close_redis, ping_redis
 from app.routes import router as api_router
 from app.startup import ensure_default_user
 
@@ -20,9 +21,10 @@ async def lifespan(_: FastAPI):
     finally:
         db.close()
     yield
+    await close_redis()
 
 
-app = FastAPI(title="Bus App API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Bus App API", version="0.3.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -44,10 +46,18 @@ async def health() -> dict[str, str]:
 
 
 @app.get("/ready")
-def ready() -> dict[str, str]:
+async def ready() -> dict[str, str]:
     db: Session = SessionLocal()
     try:
         db.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Postgres unavailable") from exc
     finally:
         db.close()
+
+    try:
+        await ping_redis()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Redis unavailable") from exc
+
     return {"status": "ready"}
